@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPTML Code Editor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- TOP NAV BAR -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <span class="brand-name">ChatGPTML <span class="brand-accent">Code Editor</span></span>
+    </div>
+
+    <div class="navbar-center">
+      <div class="status-bar">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text" id="statusText">Ready</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="btn-run" id="runBtn" onclick="runCode()">
+        <span class="btn-run-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </span>
+        <span class="btn-run-label">Spark Run</span>
+        <span class="btn-run-glow"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <main class="workspace">
+
+    <!-- LEFT SIDEBAR: Vertical Tabs -->
+    <aside class="sidebar">
+      <nav class="tab-nav">
+        <div class="tab-nav-label">FILES</div>
+        <button class="tab-btn active" data-lang="html" onclick="switchTab('html')">
+          <span class="tab-icon html-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/>
+            </svg>
+          </span>
+          <span class="tab-label">HTML</span>
+          <span class="tab-badge">index</span>
+        </button>
+
+        <button class="tab-btn" data-lang="css" onclick="switchTab('css')">
+          <span class="tab-icon css-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z"/>
+            </svg>
+          </span>
+          <span class="tab-label">CSS</span>
+          <span class="tab-badge">style</span>
+        </button>
+
+        <button class="tab-btn" data-lang="js" onclick="switchTab('js')">
+          <span class="tab-icon js-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/>
+            </svg>
+          </span>
+          <span class="tab-label">JavaScript</span>
+          <span class="tab-badge">script</span>
+        </button>
+
+        <button class="tab-btn" data-lang="php" onclick="switchTab('php')">
+          <span class="tab-icon php-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.001 0C5.373 0 0 5.373 0 12s5.373 12 12.001 12C18.628 24 24 18.628 24 12S18.628 0 12.001 0zm-.217 4.407c.72 0 1.538.144 2.07.504.53.36.892.936.892 1.729 0 .984-.476 1.681-1.247 2.074.96.43 1.49 1.224 1.49 2.28 0 1.97-1.56 3.005-3.818 3.005H7.84L9.3 4.407zm-2.41 5.278h1.34c.72 0 1.439-.243 1.439-1.056 0-.672-.528-.936-1.247-.936H9.874zm-.529 3.795h1.44c.936 0 1.68-.265 1.68-1.105 0-.72-.552-1.08-1.344-1.08H8.315zM16.8 4.407l-2.809 9.592h-1.777l.864-2.978h-1.633l-.864 2.978h-1.78L11.6 4.407h1.78l-.84 2.854h1.633L15.02 4.407z"/>
+            </svg>
+          </span>
+          <span class="tab-label">PHP</span>
+          <span class="tab-badge">server</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="editor-info">
+          <div class="info-item">
+            <span class="info-label">Ln</span>
+            <span class="info-value" id="lineNum">1</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Col</span>
+            <span class="info-value" id="colNum">1</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Editor Panel -->
+    <section class="editor-panel">
+      <div class="editor-topbar">
+        <div class="editor-tabs-row">
+          <div class="file-tab active" id="fileTab">
+            <span class="file-dot"></span>
+            <span id="activeFileName">index.html</span>
+          </div>
+        </div>
+        <div class="editor-toolbar">
+          <button class="tool-btn" title="Clear editor" onclick="clearEditor()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+          <button class="tool-btn" title="Copy code" onclick="copyCode()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editors -->
+      <div class="editor-wrap">
+        <div class="line-numbers" id="lineNumbers">
+          <span>1</span>
+        </div>
+
+        <!-- HTML Editor -->
+        <div class="editor-container active" id="editor-html">
+          <textarea
+            class="code-editor"
+            id="code-html"
+            spellcheck="false"
+            placeholder="<!-- Write your HTML here -->"
+            oninput="updateLineNumbers(this)"
+            onkeydown="handleTab(event)"
+            onclick="updateCursor(this)"
+            onkeyup="updateCursor(this)"
+          ><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Page</title>
+</head>
+<body>
+  <h1>Hello, World! 🚀</h1>
+  <p>Welcome to the <strong>ChatGPTML Code Editor</strong>.</p>
+  <button onclick="greet()">Click Me</button>
+</body>
+</html></textarea>
+        </div>
+
+        <!-- CSS Editor -->
+        <div class="editor-container" id="editor-css">
+          <textarea
+            class="code-editor"
+            id="code-css"
+            spellcheck="false"
+            placeholder="/* Write your CSS here */"
+            oninput="updateLineNumbers(this)"
+            onkeydown="handleTab(event)"
+            onclick="updateCursor(this)"
+            onkeyup="updateCursor(this)"
+          >body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+h1 {
+  font-size: 3rem;
+  background: linear-gradient(90deg, #00f5ff, #bf00ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+}
+
+p {
+  font-size: 1.2rem;
+  opacity: 0.85;
+}
+
+button {
+  margin-top: 1.5rem;
+  padding: 12px 28px;
+  background: linear-gradient(90deg, #00f5ff, #bf00ff);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 245, 255, 0.4);
+}</textarea>
+        </div>
+
+        <!-- JS Editor -->
+        <div class="editor-container" id="editor-js">
+          <textarea
+            class="code-editor"
+            id="code-js"
+            spellcheck="false"
+            placeholder="// Write your JavaScript here"
+            oninput="updateLineNumbers(this)"
+            onkeydown="handleTab(event)"
+            onclick="updateCursor(this)"
+            onkeyup="updateCursor(this)"
+          >function greet() {
+  const messages = [
+    '⚡ Powered by ChatGPTML!',
+    '🚀 You are building something great!',
+    '💡 Keep coding and exploring!',
+    '🎉 Hello from JavaScript!'
+  ];
+  const random = messages[Math.floor(Math.random() * messages.length)];
+  alert(random);
+}</textarea>
+        </div>
+
+        <!-- PHP Editor -->
+        <div class="editor-container" id="editor-php">
+          <div class="php-notice">
+            <div class="php-notice-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div class="php-notice-content">
+              <strong>PHP (Server Required)</strong>
+              <span>PHP runs on a server only. This editor allows you to write and review your PHP code, but execution requires a server environment (Apache, Nginx, PHP CLI, etc.)</span>
+            </div>
+          </div>
+          <textarea
+            class="code-editor"
+            id="code-php"
+            spellcheck="false"
+            placeholder="<?php // Write your PHP here ?>"
+            oninput="updateLineNumbers(this)"
+            onkeydown="handleTab(event)"
+            onclick="updateCursor(this)"
+            onkeyup="updateCursor(this)"
+          ><?php
+// PHP runs on server only
+$greeting = "Hello from PHP!";
+$items = ["HTML", "CSS", "JavaScript", "PHP"];
+
+echo "<h2>" . $greeting . "</h2>";
+echo "<ul>";
+foreach ($items as $item) {
+    echo "<li>" . htmlspecialchars($item) . "</li>";
+}
+echo "</ul>";
+?></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Preview Panel -->
+    <section class="preview-panel">
+      <div class="preview-topbar">
+        <div class="preview-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Live Preview</span>
+        </div>
+        <div class="preview-actions">
+          <button class="tool-btn" title="Open in new tab" onclick="openInNewTab()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button class="tool-btn" title="Refresh preview" onclick="runCode()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading overlay -->
+      <div class="preview-loader" id="previewLoader">
+        <div class="loader-inner">
+          <div class="spark-loader">
+            <div class="spark-ring"></div>
+            <div class="spark-ring"></div>
+            <div class="spark-ring"></div>
+          </div>
+          <span>Sparking...</span>
+        </div>
+      </div>
+
+      <iframe class="preview-frame" id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+
+      <div class="preview-empty" id="previewEmpty">
+        <div class="empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <p>Press <strong>Spark Run</strong> to preview</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
